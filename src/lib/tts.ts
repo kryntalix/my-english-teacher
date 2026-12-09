@@ -90,6 +90,7 @@ export class SpeechQueue {
   private waiters: (() => void)[] = [];
   private stopCurrent: (() => void) | null = null;
   onSpeakingChange?: (speaking: boolean) => void;
+  onError?: (message: string) => void;
 
   constructor(private cfg: TtsSettings) {}
 
@@ -125,7 +126,8 @@ export class SpeechQueue {
             await setAudioModeAsync({ playsInSilentMode: true });
             await playFile(f, (stop) => (this.stopCurrent = stop));
           }
-        } catch {
+        } catch (error: any) {
+          this.onError?.(String(error?.message ?? error));
           await this.deviceSpeak(next);
         }
       } else {
