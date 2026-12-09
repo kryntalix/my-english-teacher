@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Glass, H1, H2, Muted, Screen } from '../components/ui';
+import { Glass, H1, H2, Muted, Screen } from '../components/ui';
 import { t } from '../lib/i18n';
 import { LEVELS, MODES, modeById } from '../lib/prompts';
 import { useStore } from '../lib/store';
@@ -108,11 +108,11 @@ const COPY = {
   },
 } as const;
 
-const SKILLS: { id: 'speaking' | 'writing' | 'reading' | 'listening'; icon: string; color: string; mode: ModeId }[] = [
-  { id: 'speaking', icon: '🎙', color: '#8B9CFF', mode: 'speaking1' },
-  { id: 'writing', icon: '✍️', color: '#C19BFF', mode: 'writing2' },
-  { id: 'reading', icon: '📖', color: '#63DDB5', mode: 'reading' },
-  { id: 'listening', icon: '🎧', color: '#FFBD75', mode: 'listening' },
+const SKILLS: { id: 'speaking' | 'writing' | 'reading' | 'listening'; desc: 'speakingSub' | 'writingSub' | 'readingSub' | 'listeningSub'; icon: string; color: string; mode: ModeId }[] = [
+  { id: 'speaking', desc: 'speakingSub', icon: '🎙', color: '#8B9CFF', mode: 'speaking1' },
+  { id: 'writing', desc: 'writingSub', icon: '✍️', color: '#C19BFF', mode: 'writing2' },
+  { id: 'reading', desc: 'readingSub', icon: '📖', color: '#63DDB5', mode: 'reading' },
+  { id: 'listening', desc: 'listeningSub', icon: '🎧', color: '#FFBD75', mode: 'listening' },
 ];
 
 export function ModeCard({ id, onOpen }: { id: ModeId; onOpen: (id: ModeId) => void }) {
@@ -222,12 +222,12 @@ export default function Home({ onOpen, onLive, onSettings }: { onOpen: (id: Mode
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {SKILLS.map((skill) => (
-            <Pressable key={skill.id} onPress={() => onOpen(skill.mode)} style={{ width: '48.3%', minHeight: 116, borderRadius: 21, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.065)', padding: 14 }}>
+            <Pressable key={skill.id} onPress={() => onOpen(skill.mode)} style={{ width: '48%', minHeight: 116, borderRadius: 21, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.065)', padding: 14 }}>
               <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: skill.color + '24', alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 20 }}>{skill.icon}</Text>
               </View>
               <Text style={{ color: C.text, fontSize: 14, fontWeight: '900', marginTop: 11 }}>{copy[skill.id]}</Text>
-              <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{copy[skill.id + 'Sub']}</Text>
+              <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>{copy[skill.desc]}</Text>
             </Pressable>
           ))}
         </View>
