@@ -17,8 +17,8 @@ export async function transcribeWithWhisper(
   form.append('language', language);
   form.append('file', {
     uri,
-    name: 'live-turn.m4a',
-    type: 'audio/mp4',
+    name: 'live-turn.wav',
+    type: 'audio/wav',
   } as any);
 
   const response = await fetch(`${NVIDIA_WHISPER.baseUrl}/v1/audio/transcriptions`, {
