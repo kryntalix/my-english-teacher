@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,14 +28,25 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   const { profile } = useStore();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ position: 'absolute', left: 14, right: 14, bottom: Math.max(insets.bottom, 10) }}>
-      <Glass strong style={{ flexDirection: 'row', padding: 6, borderRadius: 30, backgroundColor: 'rgba(20,26,58,0.88)' }}>
+    <View style={{ position: 'absolute', left: 13, right: 13, bottom: Math.max(insets.bottom, 9) }}>
+      <Glass strong style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, paddingVertical: 7, borderRadius: 28, backgroundColor: 'rgba(12,17,43,0.96)', borderColor: 'rgba(174,190,255,0.2)' }}>
         {TABS.map((x) => {
           const on = tab === x.id;
+          if (x.id === 'live') {
+            return (
+              <Pressable key={x.id} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: -17 }}>
+                <LinearGradient colors={on ? ['#55D9C0', '#3A9BC6'] : ['#7C9CFF', '#B388FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 54, height: 54, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#101632', shadowColor: '#7C9CFF', shadowOpacity: 0.35, shadowRadius: 12, elevation: 8 }}>
+                  <Text style={{ fontSize: 23 }}>🎙</Text>
+                </LinearGradient>
+                <Text style={{ color: on ? '#fff' : C.muted, fontSize: 9, fontWeight: '800', marginTop: 3 }}>{t(profile.uiLang, x.label)}</Text>
+              </Pressable>
+            );
+          }
           return (
-            <Pressable key={x.id} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 24, backgroundColor: on ? 'rgba(124,156,255,0.3)' : 'transparent' }}>
-              <Text style={{ fontSize: 19 }}>{x.icon}</Text>
-              <Text style={{ color: on ? '#fff' : C.muted, fontSize: 10, fontWeight: '700', marginTop: 2 }}>{t(profile.uiLang, x.label)}</Text>
+            <Pressable key={x.id} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, borderRadius: 20, backgroundColor: on ? 'rgba(124,156,255,0.16)' : 'transparent' }}>
+              <Text style={{ fontSize: 17, opacity: on ? 1 : 0.78 }}>{x.icon}</Text>
+              <Text style={{ color: on ? '#fff' : C.muted, fontSize: 9, fontWeight: on ? '900' : '600', marginTop: 3 }}>{t(profile.uiLang, x.label)}</Text>
+              {on ? <View style={{ width: 12, height: 2, borderRadius: 2, backgroundColor: C.acc, marginTop: 3 }} /> : <View style={{ height: 5 }} />}
             </Pressable>
           );
         })}
@@ -43,64 +55,3 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   );
 }
 
-function Root() {
-  const { ready, profile, setProfile } = useStore();
-  const [tab, setTab] = useState<Tab>('home');
-  const [mode, setMode] = useState<ModeId | null>(null);
-
-  // Android back button closes the open exercise first
-  React.useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (mode) {
-        setMode(null);
-        return true;
-      }
-      if (tab !== 'home') {
-        setTab('home');
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
-  }, [mode, tab]);
-
-  const onProfileLevel = useCallback(
-    (lvl: LevelId, band: number) => {
-      setProfile({ level: lvl });
-      void band;
-    },
-    [setProfile],
-  );
-
-  if (!ready)
-    return (
-      <View style={{ flex: 1, backgroundColor: C.bg1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={C.acc} />
-      </View>
-    );
-
-  if (!profile.onboarded) return <Onboarding onTakeTest={() => setMode('placement')} />;
-  if (mode) return <Chat key={mode} modeId={mode} onBack={() => setMode(null)} onProfileLevel={onProfileLevel} />;
-
-  return (
-    <View style={{ flex: 1, backgroundColor: C.bg1 }}>
-      {tab === 'home' && <Home onOpen={setMode} onLive={() => setTab('live')} onSettings={() => setTab('settings')} />}
-      {tab === 'practice' && <Practice onOpen={setMode} />}
-      {tab === 'live' && <Live onNeedKey={() => setTab('settings')} />}
-      {tab === 'progress' && <Progress />}
-      {tab === 'settings' && <Settings />}
-      <TabBar tab={tab} onChange={setTab} />
-    </View>
-  );
-}
-
-export default function App() {
-  return (
-    <SafeAreaProvider>
-      <StoreProvider>
-        <StatusBar style="light" />
-        <Root />
-      </StoreProvider>
-    </SafeAreaProvider>
-  );
-}
