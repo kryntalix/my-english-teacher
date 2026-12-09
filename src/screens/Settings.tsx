@@ -150,7 +150,8 @@ export default function Settings() {
             <H2>🔊 {t(lang, 'voiceSettings')}</H2>
           </View>
           <Glass style={{ marginTop: 10 }}>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <Muted>LIVE AI voice pipeline: NVIDIA Whisper Large-v3 converts your speech to text, then NVIDIA Magpie Aria (US female voice) reads the AI response. Both use the NVIDIA provider key saved above. If a speech service is unavailable, the app reports the error and uses the phone voice for TTS fallback.</Muted>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
               <Chip label={t(lang, 'deviceVoice')} active={tts.engine === 'device'} onPress={() => setTts({ engine: 'device' })} />
               <Chip label={t(lang, 'nvidiaVoice')} active={tts.engine === 'nvidia'} onPress={() => setTts({ engine: 'nvidia', nvidiaKey: tts.nvidiaKey || nvidia?.apiKey || '' })} />
             </View>
@@ -158,7 +159,7 @@ export default function Settings() {
               <>
                 <Field label="NVIDIA API key (nvapi-...)" value={tts.nvidiaKey} onChangeText={(v) => setTts({ nvidiaKey: v })} secureTextEntry />
                 <Field label="Voice" value={tts.nvidiaVoice} onChangeText={(v) => setTts({ nvidiaVoice: v })} />
-                <Muted style={{ marginTop: 8 }}>NVIDIA Magpie TTS endpoint. Official voice support does not currently list Uzbek; English is recommended for IELTS practice. If the request fails, the app falls back to the phone voice.</Muted>
+                <Muted style={{ marginTop: 8 }}>Live AI always uses Magpie-Multilingual.EN-US.Aria. The saved NVIDIA provider key is reused automatically; this field is an optional dedicated TTS key.</Muted>
               </>
             ) : null}
             <Muted style={{ marginTop: 14, marginBottom: 8 }}>Accent</Muted>
