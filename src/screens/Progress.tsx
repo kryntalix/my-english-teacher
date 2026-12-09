@@ -1,4 +1,5 @@
 import React from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, Text, View } from 'react-native';
 import { Glass, H1, H2, Muted, Screen } from '../components/ui';
 import { t } from '../lib/i18n';
@@ -23,20 +24,34 @@ export default function Progress() {
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14, paddingBottom: 120 }}>
-        <H1>{t(lang, 'progress')}</H1>
+        <View style={{ marginBottom: 18 }}>
+          <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.8 }}>YOUR LEARNING JOURNEY</Text>
+          <H1>{t(lang, 'progress')}</H1>
+          <Muted style={{ marginTop: 4 }}>Every practice session moves you closer to your target.</Muted>
+        </View>
 
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
+        <LinearGradient colors={['#344A9A', '#5B478F', '#252B5B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 25, padding: 19, overflow: 'hidden' }}>
+          <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: '900', letterSpacing: 1.4 }}>AVERAGE IELTS BAND</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>
+            <Text style={{ color: '#fff', fontSize: 48, lineHeight: 56, fontWeight: '900' }}>{avg ? avg.toFixed(1) : '—'}</Text>
+            <View style={{ backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 }}>
+              <Text style={{ color: '#fff', fontSize: 10, fontWeight: '800' }}>TARGET</Text>
+              <Text style={{ color: '#fff', fontSize: 20, fontWeight: '900', marginTop: 2 }}>{profile.targetBand.toFixed(1)}</Text>
+            </View>
+          </View>
+          <View style={{ height: 7, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.2)', marginTop: 12, overflow: 'hidden' }}>
+            <View style={{ height: 7, width: String(Math.min(100, (avg / profile.targetBand) * 100)) + '%', borderRadius: 5, backgroundColor: '#65E5BA' }} />
+          </View>
+          <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, marginTop: 7 }}>{history.length} completed practice sessions</Text>
+        </LinearGradient>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
           <Glass style={{ flex: 1, padding: 14 }}>
-            <Muted>{t(lang, 'avgBand')}</Muted>
-            <Text style={{ color: C.ok, fontSize: 30, fontWeight: '900' }}>{avg ? avg.toFixed(1) : '—'}</Text>
+            <Muted>Personal best</Muted>
+            <Text style={{ color: C.acc, fontSize: 26, fontWeight: '900', marginTop: 3 }}>{best ? best.toFixed(1) : '—'}</Text>
           </Glass>
           <Glass style={{ flex: 1, padding: 14 }}>
-            <Muted>Best</Muted>
-            <Text style={{ color: C.acc, fontSize: 30, fontWeight: '900' }}>{best ? best.toFixed(1) : '—'}</Text>
-          </Glass>
-          <Glass style={{ flex: 1, padding: 14 }}>
-            <Muted>{t(lang, 'targetBand')}</Muted>
-            <Text style={{ color: C.acc2, fontSize: 30, fontWeight: '900' }}>{profile.targetBand.toFixed(1)}</Text>
+            <Muted>Target band</Muted>
+            <Text style={{ color: C.acc2, fontSize: 26, fontWeight: '900', marginTop: 3 }}>{profile.targetBand.toFixed(1)}</Text>
           </Glass>
         </View>
 
