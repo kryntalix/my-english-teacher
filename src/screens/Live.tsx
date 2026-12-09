@@ -21,7 +21,6 @@ const TOPIC_LABEL: Record<LiveTopic, string> = {
 const RECORD_LIMIT_MS = 18000;
 const SILENCE_AFTER_SPEECH_MS = 1350;
 const NO_SPEECH_TIMEOUT_MS = 8500;
-const VOICE_THRESHOLD_DB = -38;
 
 export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
   const { profile, active, providers, tts } = useStore();
@@ -64,6 +63,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
   const processing = useRef(false);
   const listenRef = useRef<() => void>(() => {});
   const captureRef = useRef<(emptyClip?: boolean) => Promise<void>>(async () => {});
+  const respondRef = useRef<(userText: string, hidden?: boolean) => Promise<void>>(async () => {});
 
   const go = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   const clearMonitor = () => {
@@ -169,7 +169,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       const transcript = await transcribeWithWhisper(uri, nvidiaKey, 'multi', controller.signal);
       setInterim('');
       processing.current = false;
-      if (running.current && transcript.trim()) await respond(transcript.trim());
+      if (running.current && transcript.trim()) await respondRef.current(transcript.trim());
       else if (running.current) void listenRef.current();
     } catch (e: any) {
       processing.current = false;
@@ -239,6 +239,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
 
   listenRef.current = () => { void listen(); };
   captureRef.current = captureAndTranscribe;
+  respondRef.current = respond;
 
   const start = async () => {
     if (!active) { onNeedKey(); return; }
