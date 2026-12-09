@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "My Ai Teacher",
-    "slug": "my-ai-teacher",
+    "slug": "my-ai-teacher-",
     "scheme": "myaiteacher",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -30,7 +30,11 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": ["RECORD_AUDIO", "INTERNET", "MODIFY_AUDIO_SETTINGS"],
+      "permissions": [
+        "RECORD_AUDIO",
+        "INTERNET",
+        "MODIFY_AUDIO_SETTINGS"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
@@ -40,9 +44,18 @@
         {
           "microphonePermission": "My Ai Teacher listens to your English speaking practice.",
           "speechRecognitionPermission": "My Ai Teacher converts your speech to text to evaluate your answers.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
         }
       ]
-    ]
+    ],
+    "owner": "kryntalix",
+    "extra": {
+      "eas": {
+        "projectId": "79964fdb-d7d7-4ca2-b4c0-440f00432c4d"
+      }
+    }
   }
 }
