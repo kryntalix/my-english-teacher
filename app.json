@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "My Ai Teacher",
+    "slug": "my-ai-teacher",
+    "scheme": "myaiteacher",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#060919",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#060919"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "uz.myaiteacher.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "My Ai Teacher listens to your English speaking practice.",
+        "NSSpeechRecognitionUsageDescription": "My Ai Teacher converts your speech to text to evaluate your answers."
+      }
+    },
+    "android": {
+      "package": "uz.myaiteacher.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0E1433",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["RECORD_AUDIO", "INTERNET", "MODIFY_AUDIO_SETTINGS"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "My Ai Teacher listens to your English speaking practice.",
+          "speechRecognitionPermission": "My Ai Teacher converts your speech to text to evaluate your answers.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+        }
+      ]
+    ]
+  }
+}
