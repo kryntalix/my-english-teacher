@@ -109,11 +109,11 @@ export default function Settings() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 14, paddingBottom: 140 }}>
           <View style={{ marginBottom: 18 }}>
-            <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.8 }}>PERSONAL SPACE</Text>
+            <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.8 }}>YOUR SPACE</Text>
             <H1>{t(lang, 'settings')}</H1>
-            <Muted style={{ marginTop: 4 }}>Manage your learning profile, AI tutor and preferences.</Muted>
+            <Muted style={{ marginTop: 4 }}>Your profile, AI tutor, voice and learning preferences.</Muted>
           </View>
-          <LinearGradient colors={['#344A9A', '#5A478F', '#242A5B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 23, padding: 17, marginBottom: 8 }}>
+          <LinearGradient colors={['#EF6D29', '#453027', '#161316']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 23, padding: 17, marginBottom: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
               <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: '#fff', fontSize: 23, fontWeight: '900' }}>{(profile.name || 'U').trim().charAt(0).toUpperCase()}</Text>
@@ -158,7 +158,7 @@ export default function Settings() {
               <>
                 <Field label="NVIDIA API key (nvapi-...)" value={tts.nvidiaKey} onChangeText={(v) => setTts({ nvidiaKey: v })} secureTextEntry />
                 <Field label="Voice" value={tts.nvidiaVoice} onChangeText={(v) => setTts({ nvidiaVoice: v })} />
-                <Muted style={{ marginTop: 8 }}>NVIDIA Magpie TTS (Riva) over HTTPS. If it fails, the app falls back to the phone voice automatically.</Muted>
+                <Muted style={{ marginTop: 8 }}>NVIDIA Magpie TTS endpoint. Official voice support does not currently list Uzbek; English is recommended for IELTS practice. If the request fails, the app falls back to the phone voice.</Muted>
               </>
             ) : null}
             <Muted style={{ marginTop: 14, marginBottom: 8 }}>Accent</Muted>
