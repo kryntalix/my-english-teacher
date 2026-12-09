@@ -132,11 +132,12 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       }, 300);
     } catch (e: any) {
       clearMonitor();
+      if (stream.isStreaming) stream.stop();
       setErr(`Microphone error: ${e?.message ?? e}`);
       go('idle');
       running.current = false;
     }
-  }, [nvidiaKey, recorder]);
+  }, [nvidiaKey, stream]);
 
   const captureAndTranscribe = useCallback(async (emptyClip = false) => {
     if (processing.current) return;
@@ -169,7 +170,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       setInterim('');
       processing.current = false;
       if (running.current && transcript.trim()) await respond(transcript.trim());
-      else if (running.current) void listen();
+      else if (running.current) void listenRef.current();
     } catch (e: any) {
       processing.current = false;
       if (e?.name !== 'AbortError') {
@@ -178,7 +179,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
         if (running.current) void listenRef.current();
       }
     }
-  }, [listen, nvidiaKey, recorder]);
+  }, [nvidiaKey, stream]);
 
   const respond = useCallback(async (userText: string, hidden = false) => {
     if (!active) {
@@ -234,7 +235,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       processing.current = false;
       void listenRef.current();
     }
-  }, [active, listen, onNeedKey, profile, topic, voiceConfig]);
+  }, [active, onNeedKey, profile, topic, voiceConfig]);
 
   listenRef.current = () => { void listen(); };
   captureRef.current = captureAndTranscribe;
@@ -299,7 +300,8 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     llmAbort.current?.abort();
     sttAbort.current?.abort();
     speaker.current?.stop();
-    if (recorder.isRecording) void recorder.stop().catch(() => {});
+    if (stream.isStreaming) stream.stop();
+    audioFileUri.current = null;
   }, [stream]);
 
   useEffect(() => {
