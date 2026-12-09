@@ -281,7 +281,9 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     sttAbort.current?.abort();
     speaker.current?.stop();
     processing.current = false;
-    if (running.current) void listenRef.current();
+    if (stream.isStreaming) stream.stop();
+    audioFileUri.current = null;
+    if (running.current) setTimeout(() => listenRef.current(), 180);
   };
 
   const finish = () => {
