@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Alert, KeyboardAvoidingView, Linking, ScrollView, Text, View } from 'react-native';
 import { Button, Chip, Field, Glass, H1, H2, Muted, Screen } from '../components/ui';
 import { t } from '../lib/i18n';
@@ -107,10 +108,27 @@ export default function Settings() {
     <Screen>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 14, paddingBottom: 140 }}>
-          <H1>{t(lang, 'settings')}</H1>
+          <View style={{ marginBottom: 18 }}>
+            <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.8 }}>PERSONAL SPACE</Text>
+            <H1>{t(lang, 'settings')}</H1>
+            <Muted style={{ marginTop: 4 }}>Manage your learning profile, AI tutor and preferences.</Muted>
+          </View>
+          <LinearGradient colors={['#344A9A', '#5A478F', '#242A5B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 23, padding: 17, marginBottom: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+              <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#fff', fontSize: 23, fontWeight: '900' }}>{(profile.name || 'U').trim().charAt(0).toUpperCase()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#fff', fontSize: 17, fontWeight: '900' }}>{profile.name || 'IELTS learner'}</Text>
+                <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, marginTop: 3 }}>{profile.level} · Target Band {profile.targetBand.toFixed(1)}</Text>
+              </View>
+              <Text style={{ color: '#fff', fontSize: 21 }}>✦</Text>
+            </View>
+          </LinearGradient>
 
           {/* AI KEYS */}
-          <View style={{ marginTop: 20 }}>
+          <View style={{ marginTop: 22, marginBottom: 2 }}>
+            <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 }}>AI CONFIGURATION</Text>
             <H2>🔑 {t(lang, 'aiKeys')}</H2>
             <Muted style={{ marginTop: 4 }}>{t(lang, 'keysLocal')}</Muted>
           </View>
@@ -127,7 +145,8 @@ export default function Settings() {
           </View>
 
           {/* VOICE */}
-          <View style={{ marginTop: 28 }}>
+          <View style={{ marginTop: 28, marginBottom: 2 }}>
+            <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 }}>VOICE EXPERIENCE</Text>
             <H2>🔊 {t(lang, 'voiceSettings')}</H2>
           </View>
           <Glass style={{ marginTop: 10 }}>
@@ -156,7 +175,8 @@ export default function Settings() {
           </Glass>
 
           {/* PROFILE */}
-          <View style={{ marginTop: 28 }}>
+          <View style={{ marginTop: 28, marginBottom: 2 }}>
+            <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 }}>YOUR LEARNING IDENTITY</Text>
             <H2>👤 {t(lang, 'profile')}</H2>
           </View>
           <Glass style={{ marginTop: 10 }}>
