@@ -91,3 +91,9 @@ export const NVIDIA_TTS = {
   baseUrl: 'https://877104f7-e885-42b9-8de8-f6e4c6303969.invocation.api.nvcf.nvidia.com',
   defaultVoice: 'Magpie-Multilingual.EN-US.Aria',
 };
+
+/** NVIDIA hosted Whisper Large-v3 NIM endpoint. */
+export const NVIDIA_WHISPER = {
+  baseUrl: 'https://b702f636-f60c-4a3d-a6f4-f3568c13bd7d.invocation.api.nvcf.nvidia.com',
+  model: 'openai/whisper-large-v3',
+};
