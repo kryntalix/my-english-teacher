@@ -13,7 +13,7 @@ const DEFAULT_PROFILE: Profile = {
 };
 
 const DEFAULT_TTS: TtsSettings = {
-  engine: 'device',
+  engine: 'nvidia',
   nvidiaKey: '',
   nvidiaVoice: 'Magpie-Multilingual.EN-US.Aria',
   rate: 0.95,
