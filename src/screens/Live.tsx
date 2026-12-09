@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { AudioModule, setAudioModeAsync, useAudioStream } from 'expo-audio';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
 import { Button, Chip, Glass, H1, Muted, Screen } from '../components/ui';
@@ -33,7 +33,14 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     nvidiaKey,
     nvidiaVoice: 'Magpie-Multilingual.EN-US.Aria',
   };
-  const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
+  const lastAudioLevel = useRef(0);
+  const onAudioBuffer = useCallback((buffer: { data: ArrayBuffer }) => {
+    const samples = new Int16Array(buffer.data);
+    let sum = 0;
+    for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+    lastAudioLevel.current = samples.length ? Math.sqrt(sum / samples.length) : 0;
+  }, []);
+  const { stream } = useAudioStream({ channels: 1, encoding: 'int16', sampleRate: 16000, onBuffer: onAudioBuffer });
 
   const [phase, setPhase] = useState<Phase>('idle');
   const [topic, setTopic] = useState<LiveTopic>('part1');
@@ -51,6 +58,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
   const scroller = useRef<ScrollViewInstance>(null);
   const monitor = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingStartedAt = useRef(0);
+  const audioFileUri = useRef<string | null>(null);
   const lastVoiceAt = useRef(0);
   const heardVoice = useRef(false);
   const processing = useRef(false);
@@ -101,16 +109,16 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       lastVoiceAt.current = 0;
       recordingStartedAt.current = Date.now();
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
+      await stream.start();
+      const recording = await stream.startFileRecordingAsync({ format: 'wav' });
+      audioFileUri.current = recording.uri;
       go('listening');
       setVoiceStatus('Listening · Whisper Large-v3');
       monitor.current = setInterval(() => {
         if (!running.current || processing.current) return;
         const now = Date.now();
-        const status = recorder.getStatus();
-        const level = typeof status.metering === 'number' ? status.metering : -160;
-        if (level > VOICE_THRESHOLD_DB) {
+        const level = lastAudioLevel.current;
+        if (level > 420) {
           heardVoice.current = true;
           lastVoiceAt.current = now;
           setInterim('Listening…');
@@ -135,8 +143,16 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     processing.current = true;
     clearMonitor();
     try {
-      if (recorder.isRecording) await recorder.stop();
-      const uri = recorder.uri;
+      let uri = audioFileUri.current;
+      if (stream.isStreaming) {
+        try {
+          const result = await stream.stopFileRecordingAsync();
+          uri = result.uri || uri;
+        } finally {
+          stream.stop();
+        }
+      }
+      audioFileUri.current = null;
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
       if (emptyClip || !uri) {
         setInterim('');
@@ -250,12 +266,13 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     llmAbort.current?.abort();
     sttAbort.current?.abort();
     speaker.current?.stop();
-    if (recorder.isRecording) void recorder.stop().catch(() => {});
+    if (stream.isStreaming) stream.stop();
+    audioFileUri.current = null;
     void setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
     setInterim('');
     setVoiceStatus('Whisper STT · Magpie Aria TTS');
     go('idle');
-  }, [recorder]);
+  }, [stream]);
 
   const interrupt = () => {
     llmAbort.current?.abort();
@@ -267,7 +284,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
 
   const finish = () => {
     clearMonitor();
-    if (recorder.isRecording) void recorder.stop().catch(() => {});
+    if (stream.isStreaming) stream.stop();
     sttAbort.current?.abort();
     speaker.current?.stop();
     llmAbort.current?.abort();
@@ -283,7 +300,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     sttAbort.current?.abort();
     speaker.current?.stop();
     if (recorder.isRecording) void recorder.stop().catch(() => {});
-  }, [recorder]);
+  }, [stream]);
 
   useEffect(() => {
     const id = setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60);
