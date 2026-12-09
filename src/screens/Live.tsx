@@ -54,6 +54,8 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
   const lastVoiceAt = useRef(0);
   const heardVoice = useRef(false);
   const processing = useRef(false);
+  const listenRef = useRef<() => void>(() => {});
+  const captureRef = useRef<(emptyClip?: boolean) => Promise<void>>(async () => {});
 
   const go = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   const clearMonitor = () => {
@@ -117,7 +119,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
         const silenceAfterSpeech = heardVoice.current && now - lastVoiceAt.current >= SILENCE_AFTER_SPEECH_MS;
         const noSpeechTimeout = !heardVoice.current && elapsed >= NO_SPEECH_TIMEOUT_MS;
         if (silenceAfterSpeech || noSpeechTimeout || elapsed >= RECORD_LIMIT_MS) {
-          void captureAndTranscribe(!heardVoice.current);
+          void captureRef.current(!heardVoice.current);
         }
       }, 300);
     } catch (e: any) {
@@ -139,7 +141,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       if (emptyClip || !uri) {
         setInterim('');
         processing.current = false;
-        if (running.current) void listen();
+        if (running.current) void listenRef.current();
         return;
       }
       go('thinking');
@@ -157,7 +159,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
       if (e?.name !== 'AbortError') {
         setErr(`Whisper STT: ${e?.message ?? e}`);
         setInterim('');
-        if (running.current) void listen();
+        if (running.current) void listenRef.current();
       }
     }
   }, [listen, nvidiaKey, recorder]);
@@ -214,9 +216,12 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     }
     if (running.current && !controller.signal.aborted) {
       processing.current = false;
-      void listen();
+      void listenRef.current();
     }
   }, [active, listen, onNeedKey, profile, topic, voiceConfig]);
+
+  listenRef.current = () => { void listen(); };
+  captureRef.current = captureAndTranscribe;
 
   const start = async () => {
     if (!active) { onNeedKey(); return; }
@@ -257,7 +262,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     sttAbort.current?.abort();
     speaker.current?.stop();
     processing.current = false;
-    if (running.current) void listen();
+    if (running.current) void listenRef.current();
   };
 
   const finish = () => {
