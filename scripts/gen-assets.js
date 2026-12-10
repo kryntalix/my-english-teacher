@@ -99,10 +99,10 @@ function mark(u, v, n, scale, mono) {
   return a > 0 ? [col[0], col[1], col[2], Math.round(255 * Math.min(1, a))] : null;
 }
 
-const GRAD_A = [92, 124, 255];
-const GRAD_B = [140, 80, 255];
-const DARK_A = [14, 20, 51];
-const DARK_B = [26, 16, 72];
+const GRAD_A = [255, 109, 41];
+const GRAD_B = [69, 48, 39];
+const DARK_A = [22, 19, 22];
+const DARK_B = [69, 48, 39];
 
 const write = (name, buf) => fs.writeFileSync(path.join(out, name), buf);
 

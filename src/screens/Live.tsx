@@ -1,13 +1,13 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { AudioModule, setAudioModeAsync, useAudioStream } from 'expo-audio';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
+import { ScrollView, ScrollViewInstance, Text, View } from 'react-native';
 import { Button, Chip, Glass, H1, Muted, Screen } from '../components/ui';
 import { t } from '../lib/i18n';
 import { chatStream, Msg } from '../lib/llm';
 import { LIVE_TOPICS, LiveTopic, livePrompt } from '../lib/prompts';
 import { useStore } from '../lib/store';
-import { C } from '../lib/theme';
+import VoiceOrb from '../components/VoiceOrb';
+import { BRAND, C } from '../lib/theme';
 import { transcribeWithWhisper } from '../lib/stt';
 import { SentenceSplitter, SpeechQueue } from '../lib/tts';
 
@@ -71,28 +71,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     monitor.current = null;
   };
 
-  const pulse = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    pulse.stopAnimation();
-    pulse.setValue(0);
-    if (phase === 'idle') return;
-    const duration = phase === 'listening' ? 1300 : phase === 'speaking' ? 650 : 950;
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ]));
-    loop.start();
-    return () => loop.stop();
-  }, [phase, pulse]);
-
-  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, phase === 'speaking' ? 1.2 : 1.1] });
-  const ring = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.48, 0] });
-  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.65] });
-  const colors: [string, string] = phase === 'listening'
-    ? [C.ok, C.acc]
-    : phase === 'thinking' ? [C.warn, C.acc2]
-    : phase === 'speaking' ? [C.acc, C.acc2]
-    : [C.bg3, C.bg2];
+  const getLevel = useCallback(() => Math.min(1, lastAudioLevel.current / 3200), []);
 
   const listen = useCallback(async () => {
     if (!running.current || processing.current) return;
@@ -321,7 +300,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     <Screen>
       <View style={{ paddingTop: 14 }}>
         <H1>{t(lang, 'liveTitle')}</H1>
-        <Muted style={{ marginTop: 4 }}>Speak naturally. Whisper transcribes you; your AI teacher replies in text and Aria voice.</Muted>
+        <Muted style={{ marginTop: 4 }}>Speak naturally. {BRAND.teacher} listens, answers aloud and corrects you.</Muted>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: 14 }}>
@@ -332,16 +311,9 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
         </View>
       </ScrollView>
 
-      <View style={{ alignItems: 'center', justifyContent: 'center', height: 220 }}>
-        <Animated.View style={{ position: 'absolute', width: 150, height: 150, borderRadius: 75, borderWidth: 2, borderColor: colors[0], opacity: ring, transform: [{ scale: ringScale }] }} />
-        <Pressable onPress={phase === 'idle' ? start : stop}>
-          <Animated.View style={{ transform: [{ scale }] }}>
-            <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 140, height: 140, borderRadius: 70, alignItems: 'center', justifyContent: 'center', shadowColor: C.acc, shadowOpacity: 0.55, shadowRadius: 28, elevation: 12 }}>
-              <Text style={{ fontSize: 48 }}>{phase === 'idle' ? '🎙' : phase === 'listening' ? '👂' : phase === 'thinking' ? '💭' : '🗣'}</Text>
-            </LinearGradient>
-          </Animated.View>
-        </Pressable>
-        <Text style={{ color: C.text, fontWeight: '700', marginTop: 14 }}>{label}</Text>
+      <View style={{ alignItems: 'center', justifyContent: 'center', height: 270 }}>
+        <VoiceOrb size={168} state={phase} getLevel={getLevel} onPress={phase === 'idle' ? start : stop} />
+        <Text style={{ color: C.text, fontWeight: '800', fontSize: 15, marginTop: 24 }}>{label}</Text>
         <Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{voiceStatus}</Text>
       </View>
 
@@ -350,7 +322,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
           {turns.length === 0 && !interim ? <Muted>{active ? 'Your live conversation will appear here.' : t(lang, 'noKeyBody')}</Muted> : null}
           {turns.map((turn, index) => (
             <View key={index} style={{ marginBottom: 10, alignItems: turn.who === 'me' ? 'flex-end' : 'flex-start' }}>
-              <Text style={{ color: turn.who === 'me' ? C.acc : C.ok, fontSize: 11, fontWeight: '700', marginBottom: 2 }}>{turn.who === 'me' ? (profile.name || 'You') : 'AI Teacher · Aria'}</Text>
+              <Text style={{ color: turn.who === 'me' ? C.acc : C.ok, fontSize: 11, fontWeight: '700', marginBottom: 2 }}>{turn.who === 'me' ? (profile.name || 'You') : `${BRAND.teacher} · AI Teacher`}</Text>
               <Text style={{ color: C.text, fontSize: 15, lineHeight: 21 }}>{turn.text || '…'}</Text>
             </View>
           ))}

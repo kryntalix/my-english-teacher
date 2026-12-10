@@ -20,12 +20,18 @@ export function Screen({ children, pad = true }: { children: React.ReactNode; pa
   return (
     <View style={{ flex: 1, backgroundColor: C.bg1 }}>
       <LinearGradient colors={[C.bg1, C.bg2, C.bg3]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={['rgba(239,109,41,0.48)', 'rgba(239,109,41,0)']} style={[styles.orb, { width: 340, height: 340, top: -150, left: -150 }]} />
+      <LinearGradient colors={['rgba(255,109,41,0.48)', 'rgba(255,109,41,0)']} style={[styles.orb, { width: 340, height: 340, top: -150, left: -150 }]} />
       <LinearGradient colors={['rgba(69,48,39,0.72)', 'rgba(69,48,39,0)']} style={[styles.orb, { width: 360, height: 360, bottom: -170, right: -150 }]} />
-      <LinearGradient colors={['rgba(239,109,41,0.16)', 'rgba(239,109,41,0)']} style={[styles.orb, { width: 250, height: 250, top: '42%', right: -130 }]} />
+      <LinearGradient colors={['rgba(255,109,41,0.16)', 'rgba(255,109,41,0)']} style={[styles.orb, { width: 250, height: 250, top: '42%', right: -130 }]} />
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: pad ? 16 : 0 }}>{children}</View>
     </View>
   );
+}
+
+/** Wraps a screen's content in Screen, unless embedded inside another screen. */
+export function Wrap({ children, embedded }: { children: React.ReactNode; embedded?: boolean }) {
+  if (embedded) return <View style={{ flex: 1 }}>{children}</View>;
+  return <Screen>{children}</Screen>;
 }
 
 export function Glass({ children, style, strong, onPress }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; strong?: boolean; onPress?: () => void }) {
@@ -59,7 +65,7 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary',
 }
 export function Chip({ label, active, onPress, style }: { label: string; active?: boolean; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.chip, active && { backgroundColor: 'rgba(239,109,41,0.22)', borderColor: 'rgba(255,154,98,0.75)' }, pressed && { opacity: 0.8 }, style]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.chip, active && { backgroundColor: 'rgba(255,109,41,0.22)', borderColor: 'rgba(255,162,112,0.75)' }, pressed && { opacity: 0.8 }, style]}>
       <Text style={{ color: active ? '#FFFFFF' : C.muted, fontSize: 13, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );

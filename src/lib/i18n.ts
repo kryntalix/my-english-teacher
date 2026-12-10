@@ -4,6 +4,10 @@ const T = {
   // tabs
   home: { uz: 'Bosh', ru: 'Главная', en: 'Home' },
   practice: { uz: 'Mashq', ru: 'Практика', en: 'Practice' },
+  tabExams: { uz: 'IELTS', ru: 'IELTS', en: 'IELTS' },
+  tabCards: { uz: 'So‘zlar', ru: 'Слова', en: 'Cards' },
+  tabLive: { uz: 'Speaking', ru: 'Speaking', en: 'Speaking' },
+  tabProfile: { uz: 'Profil', ru: 'Профиль', en: 'Profile' },
   live: { uz: 'Live', ru: 'Live', en: 'Live' },
   progress: { uz: 'Natija', ru: 'Прогресс', en: 'Progress' },
   settings: { uz: 'Sozlama', ru: 'Настройки', en: 'Settings' },

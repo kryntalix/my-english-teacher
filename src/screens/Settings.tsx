@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Alert, KeyboardAvoidingView, Linking, ScrollView, Text, View } from 'react-native';
-import { Button, Chip, Field, Glass, H1, H2, Muted, Screen } from '../components/ui';
+import { Button, Chip, Field, Glass, H1, H2, Muted, Wrap } from '../components/ui';
 import { t } from '../lib/i18n';
 import { listModels, testProvider } from '../lib/llm';
 import { BANDS, LEVELS } from '../lib/prompts';
@@ -99,13 +99,13 @@ function ProviderCard({ p }: { p: Provider }) {
   );
 }
 
-export default function Settings() {
+export default function Settings({ embedded = false }: { embedded?: boolean }) {
   const { profile, setProfile, providers, saveProvider, tts, setTts, resetAll } = useStore();
   const lang = profile.uiLang;
   const nvidia = providers.find((p) => p.presetId === 'nvidia');
 
   return (
-    <Screen>
+    <Wrap embedded={embedded}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 14, paddingBottom: 140 }}>
           <View style={{ marginBottom: 18 }}>
@@ -212,6 +212,6 @@ export default function Settings() {
           <Muted style={{ textAlign: 'center', marginTop: 16 }}>My Ai Teacher · v1.0</Muted>
         </ScrollView>
       </KeyboardAvoidingView>
-    </Screen>
+    </Wrap>
   );
 }

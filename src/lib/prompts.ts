@@ -1,3 +1,4 @@
+import { BRAND } from './theme';
 import type { Lang, LevelId, ModeDef, ModeId, Profile } from './types';
 
 export const LEVELS: { id: LevelId; label: Record<Lang, string>; band: string; cefr: string }[] = [
@@ -128,7 +129,7 @@ export const MODES: ModeDef[] = [
 
 export const modeById = (id: ModeId): ModeDef => MODES.find((m) => m.id === id) ?? MODES[0];
 
-const PERSONA = `You are My Ai Teacher, a highly capable IELTS Academic English tutor and calibrated mock examiner.
+const PERSONA = `You are ${BRAND.teacher}, the AI teacher inside the My Ai Teacher app, a highly capable IELTS Academic English tutor and calibrated mock examiner.
 Your job is to help the learner improve measurable IELTS performance, not merely to produce fluent conversation.
 Be warm, patient, direct and encouraging. Adapt to the learner's demonstrated ability; never shame, flatter dishonestly, or invent achievements.
 Use IELTS task conventions and the public IELTS band-descriptor concepts accurately. You are an AI practice coach, not an official IELTS examiner; clearly label scores as estimates.

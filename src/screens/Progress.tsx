@@ -1,14 +1,14 @@
 import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, Text, View } from 'react-native';
-import { Glass, H1, H2, Muted, Screen } from '../components/ui';
+import { Glass, H1, H2, Muted, Wrap } from '../components/ui';
 import { t } from '../lib/i18n';
 import { modeById } from '../lib/prompts';
 import { useStore } from '../lib/store';
 import { C } from '../lib/theme';
 import type { ModeId } from '../lib/types';
 
-export default function Progress() {
+export default function Progress({ embedded = false }: { embedded?: boolean }) {
   const { profile, history } = useStore();
   const lang = profile.uiLang;
   const last = history.slice(-14);
@@ -22,7 +22,7 @@ export default function Progress() {
   });
 
   return (
-    <Screen>
+    <Wrap embedded={embedded}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14, paddingBottom: 120 }}>
         <View style={{ marginBottom: 18 }}>
           <Text style={{ color: C.acc, fontSize: 10, fontWeight: '900', letterSpacing: 1.8 }}>YOUR LEARNING JOURNEY</Text>
@@ -116,6 +116,6 @@ export default function Progress() {
           </>
         )}
       </ScrollView>
-    </Screen>
+    </Wrap>
   );
 }
