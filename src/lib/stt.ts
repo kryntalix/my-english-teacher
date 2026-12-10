@@ -49,3 +49,35 @@ export async function transcribeWithWhisper(
   if (!text.trim()) throw new Error('Whisper returned an empty transcript. Please speak again.');
   return text.trim();
 }
+
+/**
+ * Speech-to-text through the Gemini API (REST, audio sent inline as base64).
+ * NVIDIA's hosted Whisper only speaks gRPC, so this is the reliable path from a phone.
+ */
+export async function transcribeWithGemini(uri: string, apiKey: string, signal?: AbortSignal): Promise<string> {
+  if (!apiKey) throw new Error('Gemini API key is missing.');
+  const { File } = await import('expo-file-system');
+  const data = await new File(uri).base64();
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    signal,
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          { text: 'Transcribe this speech exactly as spoken. The speaker is an English learner (may mix Uzbek or Russian words). Output ONLY the transcript text, nothing else. If there is no speech, output nothing.' },
+          { inline_data: { mime_type: 'audio/wav', data } },
+        ],
+      }],
+      generationConfig: { temperature: 0 },
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Gemini STT ${res.status}: ${body.slice(0, 200)}`);
+  }
+  const json = await res.json();
+  const text = (json?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p?.text ?? '').join('').trim();
+  if (!text) throw new Error('Nutq aniqlanmadi. Qayta gapiring.');
+  return text;
+}

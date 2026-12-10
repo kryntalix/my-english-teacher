@@ -8,7 +8,7 @@ import { LIVE_TOPICS, LiveTopic, livePrompt } from '../lib/prompts';
 import { useStore } from '../lib/store';
 import VoiceOrb from '../components/VoiceOrb';
 import { BRAND, C } from '../lib/theme';
-import { transcribeWithWhisper } from '../lib/stt';
+import { transcribeWithGemini, transcribeWithWhisper } from '../lib/stt';
 import { SentenceSplitter, SpeechQueue } from '../lib/tts';
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -32,6 +32,7 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     nvidiaKey,
     nvidiaVoice: 'Magpie-Multilingual.EN-US.Aria',
   };
+  const geminiKey = providers.find((p) => p.presetId === 'gemini')?.apiKey || '';
   const lastAudioLevel = useRef(0);
   const onAudioBuffer = useCallback((buffer: { data: ArrayBuffer }) => {
     const samples = new Int16Array(buffer.data);
@@ -141,11 +142,13 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
         return;
       }
       go('thinking');
-      setVoiceStatus('Transcribing · Whisper Large-v3');
+      setVoiceStatus(geminiKey ? 'Transcribing · Gemini' : 'Transcribing · Whisper');
       setInterim('Converting speech to text…');
       const controller = new AbortController();
       sttAbort.current = controller;
-      const transcript = await transcribeWithWhisper(uri, nvidiaKey, 'multi', controller.signal);
+      const transcript = geminiKey
+        ? await transcribeWithGemini(uri, geminiKey, controller.signal)
+        : await transcribeWithWhisper(uri, nvidiaKey, 'multi', controller.signal);
       setInterim('');
       processing.current = false;
       if (running.current && transcript.trim()) await respondRef.current(transcript.trim());
@@ -153,12 +156,12 @@ export default function Live({ onNeedKey }: { onNeedKey: () => void }) {
     } catch (e: any) {
       processing.current = false;
       if (e?.name !== 'AbortError') {
-        setErr(`Whisper STT: ${e?.message ?? e}`);
+        setErr(`STT: ${e?.message ?? e}`);
         setInterim('');
         if (running.current) void listenRef.current();
       }
     }
-  }, [nvidiaKey, stream]);
+  }, [nvidiaKey, geminiKey, stream]);
 
   const respond = useCallback(async (userText: string, hidden = false) => {
     if (!active) {
